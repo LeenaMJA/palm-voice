@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13121a">
+  <title>Palm Voice — Gesture Studio</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./studio.js"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="shell top-content">
+      <a class="wordmark" href="./" aria-label="Palm Voice home">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>Palm<span class="wordmark-accent">Voice</span></span>
+      </a>
+      <div class="system-status" data-running="false">
+        <span class="status-dot" aria-hidden="true"></span><span id="system-label">Studio ready</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="studio-header">
+      <div>
+        <h1>Gesture studio<span>.</span></h1>
+        <p>Shape vocal harmony and tremolo with your hands or pointer.</p>
+      </div>
+      <div class="transport">
+        <div class="mode-switch" role="group" aria-label="Audio input">
+          <button type="button" data-mode="demo" aria-pressed="true">Demo</button>
+          <button type="button" data-mode="live" aria-pressed="false">Live</button>
+        </div>
+        <button class="play-button" id="transport" type="button">
+          <span class="play-icon" aria-hidden="true"></span><span id="transport-label">Play demo</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="studio-grid">
+      <section class="panel tracking-panel" aria-labelledby="tracking-heading">
+        <div class="panel-header">
+          <h2 id="tracking-heading">Effect input</h2>
+          <div class="stage-controls">
+            <span class="feed-label"><span class="feed-dot" aria-hidden="true"></span><span id="feed-label">Simulated feed</span></span>
+            <div class="mode-switch compact-switch" role="group" aria-label="Effect input">
+              <button type="button" data-control="hands" aria-pressed="true">Hands</button>
+              <button type="button" data-control="mouse" aria-pressed="false">Mouse</button>
+            </div>
+          </div>
+        </div>
+        <div class="viewfinder" id="viewfinder" data-effect-input="hands">
+          <video id="camera" playsinline muted hidden></video>
+          <canvas id="gesture-view" aria-hidden="true"></canvas>
+          <div class="frame-guides" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="camera-message" id="camera-message" role="status" hidden></div>
+          <div class="hand-captions" aria-hidden="true">
+            <div><span>Left hand</span><strong>Harmony</strong></div>
+            <div><span>Right hand</span><strong>Tremolo</strong></div>
+          </div>
+
+          <div id="mouse-stage" class="mouse-stage" hidden>
+            <div class="pad-values" aria-hidden="true">
+              <span>Harmony <strong id="mouse-harmony">0%</strong></span>
+              <span>Tremolo <strong id="mouse-tremolo">0%</strong></span>
+            </div>
+            <div class="pad-chart">
+              <span class="axis axis-y" aria-hidden="true">Tremolo ↑</span>
+              <div id="mouse-pad" class="mouse-pad" tabindex="0" role="group"
+                   aria-label="Harmony and tremolo pad" aria-describedby="mouse-pad-help">
+                <i class="pad-cross-x" aria-hidden="true"></i>
+                <i class="pad-cross-y" aria-hidden="true"></i>
+                <i class="pad-point" aria-hidden="true"></i>
+              </div>
+              <span class="axis axis-x" aria-hidden="true">Harmony →</span>
+            </div>
+            <div id="mouse-announcement" class="visually-hidden" role="status"></div>
+          </div>
+        </div>
+        <div class="gesture-guide" id="hand-guide">
+          <div><span class="guide-icon" aria-hidden="true">↔</span><div><strong>Spread your left hand</strong><span>Open thumb and index to blend in harmony.</span></div></div>
+          <div><span class="guide-icon guide-pinch" aria-hidden="true">→←</span><div><strong>Pinch your right hand</strong><span>Bring thumb and index together for tremolo.</span></div></div>
+        </div>
+        <div class="mouse-guide" id="mouse-guide" hidden>
+          <p id="mouse-pad-help">Move right for more harmony and up for more tremolo. Use your pointer, tap, or press the arrow keys.</p>
+          <span>KINETIC Air Mouse compatible</span>
+        </div>
+      </section>
+
+      <section class="panel effects-panel" aria-labelledby="effects-heading">
+        <div class="panel-header"><h2 id="effects-heading">Vocal effects</h2></div>
+        <div class="effects">
+          <section class="effect correction">
+            <div class="effect-heading">
+              <h3><span class="effect-symbol" aria-hidden="true">⌁</span>Pitch correction</h3>
+              <div class="pitch-readout" title="Detected note and pitch deviation before correction"><span id="note">—</span><span id="cents"></span></div>
+            </div>
+            <div class="fader">
+              <label for="correction">Strength</label>
+              <input type="range" id="correction" min="0" max="100" value="50">
+              <output id="correction-value" for="correction">50%</output>
+            </div>
+            <div class="select-row">
+              <label for="scale">Scale</label>
+              <select id="root" aria-label="Key" hidden>
+                <option value="0">C</option><option value="1">C♯ / D♭</option><option value="2">D</option>
+                <option value="3">D♯ / E♭</option><option value="4">E</option><option value="5">F</option>
+                <option value="6">F♯ / G♭</option><option value="7">G</option><option value="8">G♯ / A♭</option>
+                <option value="9">A</option><option value="10">A♯ / B♭</option><option value="11">B</option>
+              </select>
+              <select id="scale"><option value="chromatic">Chromatic</option><option value="major">Major</option><option value="minor">Minor</option></select>
+            </div>
+          </section>
+          <section class="effect harmony">
+            <div class="effect-heading">
+              <h3><span class="effect-symbol" aria-hidden="true">≋</span>Harmony</h3>
+              <button class="hand-tag" type="button" id="harmony-source" aria-pressed="true">Left hand</button>
+            </div>
+            <div class="fader"><label for="harmony">Blend</label><input type="range" id="harmony" min="0" max="100" value="0"><output id="harmony-value" for="harmony">0%</output></div>
+            <div class="select-row">
+              <label for="intervals">Voicing</label>
+              <select id="intervals">
+                <option value="4,7">Major 3rd + 5th</option><option value="3,7">Minor 3rd + 5th</option>
+                <option value="-12,12">Octaves</option><option value="-12,7">Octave down + 5th</option><option value="custom">Custom</option>
+              </select>
+            </div>
+            <div class="select-row custom-voices" id="custom-voices" hidden>
+              <label for="voice-one">Voice 1</label><select id="voice-one"></select>
+              <label for="voice-two">Voice 2</label><select id="voice-two"></select>
+            </div>
+          </section>
+          <section class="effect tremolo">
+            <div class="effect-heading">
+              <h3><span class="effect-symbol" aria-hidden="true">∿</span>Tremolo</h3>
+              <button class="hand-tag" type="button" id="tremolo-source" aria-pressed="true">Right hand</button>
+            </div>
+            <div class="fader"><label for="tremolo">Depth</label><input type="range" id="tremolo" min="0" max="100" value="0"><output id="tremolo-value" for="tremolo">0%</output></div>
+            <div class="fader"><label for="rate">Rate</label><input type="range" id="rate" min="1" max="16" step="0.1" value="7"><output id="rate-value" for="rate">7.0 Hz</output></div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel signal-panel" aria-labelledby="signal-heading">
+      <div class="signal-display"><h2 id="signal-heading">Output signal</h2><canvas id="waveform" aria-hidden="true"></canvas></div>
+      <div class="signal-meters">
+        <div class="meter-row"><span id="input-meter-label">In</span><div class="level-meter" id="input-meter" role="meter" aria-labelledby="input-meter-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div></div>
+        <div class="meter-row"><span id="output-meter-label">Out</span><div class="level-meter" id="output-meter" role="meter" aria-labelledby="output-meter-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div></div>
+      </div>
+      <div class="volume-control fader"><label for="volume">Volume</label><input type="range" id="volume" min="0" max="100" value="65"><output id="volume-value" for="volume">65%</output></div>
+    </section>
+    <p id="message" class="studio-message" role="status">Demo uses a recorded vocal and simulated gestures. Switch to Live to sing.</p>
+
+    <section class="panel layers-panel" aria-labelledby="layers-heading">
+      <div class="panel-header backing-header">
+        <h2 id="layers-heading">Vocal layers</h2>
+        <div class="layer-actions">
+          <button class="secondary-button accent-button" id="layer-record" type="button" disabled>Record layer</button>
+          <button class="secondary-button" id="layer-play" type="button" disabled>Play layers</button>
+          <button class="secondary-button" id="layer-export" type="button" disabled>Export mix</button>
+        </div>
+      </div>
+      <div class="layers-content">
+        <p class="backing-status" id="layer-status" role="status">Start Live to record a vocal layer.</p>
+        <ol id="layer-list" class="layer-list" aria-label="Saved vocal layers"></ol>
+      </div>
+    </section>
+    <section class="panel backing-panel" aria-labelledby="backing-heading">
+      <div class="panel-header backing-header">
+        <h2 id="backing-heading">Backing track</h2>
+        <div class="mode-switch compact-switch" role="group" aria-label="Backing track source">
+          <button id="file-tab" type="button" aria-pressed="true" aria-controls="file-panel">Audio file</button>
+          <button id="apple-tab" type="button" aria-pressed="false" aria-controls="apple-panel">Apple Music</button>
+        </div>
+      </div>
+      <div id="file-panel" class="backing-content">
+        <p>Remove the vocals from an audio file or play an existing instrumental.</p>
+        <div class="file-bar">
+          <label class="file-picker" for="backing-file">Choose audio file</label>
+          <input id="backing-file" class="visually-hidden" type="file" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.opus,.aiff">
+          <span id="backing-filename" class="backing-filename">No file selected</span>
+          <button id="separate" class="secondary-button accent-button" type="button" disabled>Remove vocals</button>
+          <button id="use-backing" class="secondary-button" type="button" disabled>Play file</button>
+        </div>
+        <p class="backing-status" id="file-status" role="status" hidden></p>
+        <div class="backing-player" id="file-player" hidden>
+          <audio id="backing-audio" controls preload="metadata" aria-label="Backing audio"></audio>
+          <a id="download-instrumental" class="secondary-button" download="instrumental.wav" hidden>Download instrumental</a>
+        </div>
+      </div>
+      <div id="apple-panel" class="backing-content" hidden>
+        <p id="apple-desktop-note" hidden>Open Apple Music to play tracks while you sing in Palm Voice.</p>
+        <form id="apple-link-form" class="backing-form">
+          <label for="apple-link">Apple Music link</label>
+          <div class="backing-form-row">
+            <input id="apple-link" type="url" placeholder="https://music.apple.com/…" required>
+            <button id="apple-open-link" class="secondary-button" type="submit">Open player</button>
+            <button id="apple-open-app" class="secondary-button" type="button" hidden>Open Apple Music</button>
+            <button id="apple-close-player" class="secondary-button" type="button" hidden>Close player</button>
+          </div>
+        </form>
+        <div id="apple-embed" hidden></div>
+        <details id="apple-configure-details">
+          <summary>Connect Apple Music for catalog search</summary>
+          <form id="apple-configure" class="backing-form">
+            <label for="apple-token">MusicKit developer token</label>
+            <div class="backing-form-row">
+              <input id="apple-token" type="password" placeholder="Enter developer token" autocomplete="off" spellcheck="false" required>
+              <button id="apple-setup" class="secondary-button" type="submit">Set up</button>
+            </div>
+          </form>
+        </details>
+        <div id="apple-account" class="backing-form-row" hidden>
+          <button id="apple-connect" class="secondary-button accent-button" type="button">Connect Apple Music</button>
+          <button id="apple-disconnect" class="secondary-button" type="button" hidden>Disconnect</button>
+          <button id="apple-pause" class="secondary-button" type="button" hidden>Pause backing</button>
+        </div>
+        <form id="apple-search" class="backing-form" hidden>
+          <label for="apple-query">Song or artist</label>
+          <div class="backing-form-row">
+            <input id="apple-query" type="search" placeholder="Search Apple Music" required>
+            <button id="apple-find" class="secondary-button accent-button" type="submit">Search</button>
+          </div>
+          <label class="checkbox-label"><input id="apple-instrumental" type="checkbox" checked> Search instrumental editions</label>
+        </form>
+        <p class="backing-status" id="apple-status" role="status" hidden></p>
+        <ul id="apple-results" class="apple-results" aria-label="Apple Music search results" hidden></ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
